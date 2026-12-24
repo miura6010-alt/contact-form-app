@@ -1,13 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ContactController;
+use Illuminate\Support\Facades\Route;
 
-//  仮ルート
 Route::middleware('auth')->group(function () {
-    Route::get('/admin', function () {
-        return '管理画面';
-    })->name('admin');
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin');
+
+    Route::get('/admin/contacts/{contact}', [AdminController::class, 'show']);
+
+    Route::delete('/admin/contacts/{contact}', [AdminController::class, 'destroy']);
+
 });
 
 Route::get('/', [ContactController::class, 'index'])->name('contacts.index');
