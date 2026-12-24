@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreContactRequest;
-use App\Models\Contact;
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Tag;
 use Illuminate\Support\Facades\DB;
 
@@ -14,6 +14,7 @@ class ContactController extends Controller
     {
         $categories = Category::all();
         $tags = Tag::all();
+
         return view('contact.index', compact('categories', 'tags'));
     }
 
@@ -31,9 +32,9 @@ class ContactController extends Controller
 
     public function store(StoreContactRequest $request)
     {
-        
+
         $validated = $request->validated();
-        
+
         $tagIds = $validated['tag_ids'] ?? [];
 
         unset($validated['tag_ids']); // Remove tag_ids from validated data before creating the contact
@@ -42,7 +43,7 @@ class ContactController extends Controller
             $contact = Contact::create($validated);
 
             // Attach tags if any
-            if (!empty($tagIds)) {
+            if (! empty($tagIds)) {
                 $contact->tags()->attach($tagIds);
             }
         });
@@ -54,5 +55,4 @@ class ContactController extends Controller
     {
         return view('contact.thanks');
     }
-
 }
