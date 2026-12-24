@@ -34,7 +34,7 @@ class ContactModelTest extends TestCase
 
         // Assert：検証
         $this->assertCount(5, $contact->tags);
-        
+
         $this->assertEqualsCanonicalizing(
             $tags->modelKeys(),
             $contact->tags->modelKeys()
