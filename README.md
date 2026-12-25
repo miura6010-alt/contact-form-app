@@ -1,66 +1,151 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# COACHTECH お問い合わせフォーム
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 概要
+COACHTECH 確認テストの作成物です。
+確認テストを通して、教材で学んだバックエンド技術（Laravel, DB設計, テスト）を実践的にアウトプットし、復習箇所を洗い出すことを目的としました。
+本システムは、一般ユーザーが利用する公開のお問い合わせフォームです。
+誰でもお問い合わせを送信でき、管理者はログイン後にその内容を確認・管理します。
 
-## About Laravel
+### 実装した機能
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- お問い合わせの入力・確認・登録
+- 管理者の登録・ログイン
+- お問い合わせの検索・詳細表示・削除
+- タグ管理
+- REST APIによるお問い合わせの取得・登録・更新・削除
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## ER図
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+![ER図](docs/er-diagram.png)
 
-## Learning Laravel
+## 環境構築手順
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 事前準備
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Git、Docker、Docker Composeが利用できる環境を用意してください。
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 1. リポジトリのクローン
 
-## Laravel Sponsors
+```bash
+git clone https://github.com/miura6010-alt/contact-form-app.git
+cd contact-form-app
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 2. 環境変数の設定
 
-### Premium Partners
+```bash
+cp .env.example .env
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+.envファイルのデータベース接続情報を以下のように変更してください。
 
-## Contributing
+```env
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Composer依存パッケージのインストール
 
-## Code of Conduct
+```bash
+docker run --rm \
+    -u "$(id -u):$(id -g)" \
+    -v "$(pwd):/var/www/html" \
+    -w /var/www/html \
+    -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
+    laravelsail/php85-composer:latest \
+    composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 4. Laravel Sailの起動
 
-## Security Vulnerabilities
+```bash
+./vendor/bin/sail up -d
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 5. アプリケーションキーの生成
 
-## License
+```bash
+./vendor/bin/sail artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 6. マイグレーション・シーディング
+
+```bash
+./vendor/bin/sail artisan migrate --seed
+```
+
+### 7. NPM依存パッケージのインストール
+
+```bash
+./vendor/bin/sail npm install
+```
+
+### 8. Vite開発サーバーの起動
+
+```bash
+./vendor/bin/sail npm run dev
+```
+
+Vite開発サーバーは起動したままにしてください。
+
+ブラウザで http://localhost にアクセスしてください。
+
+### テスト用アカウント
+
+- メールアドレス：test@example.com
+- パスワード：password
+
+### テスト実行方法
+
+別のターミナルを開き、以下のコマンドを実行してください。
+
+```bash
+./vendor/bin/sail artisan test
+```
+
+### コンテナの停止
+
+```bash
+./vendor/bin/sail down
+```
+
+## 使用技術
+
+- PHP 8.5.12
+- Laravel 10.50.5
+- Laravel Fortify 1.34.1
+- MySQL 8.4.11
+- Docker
+- Docker Compose
+- Laravel Sail
+- Vite
+- Tailwind CSS 3.4.19
+- Alpine.js
+- phpMyAdmin
+- PHPUnit
+- Laravel Pint
+
+## APIエンドポイント一覧
+
+| HTTPメソッド | URI | 説明 | 認証 |
+| --- | --- | --- | --- |
+| GET | /api/v1/contacts | お問い合わせ一覧（検索・ページネーション付き） | 不要 |
+| GET | /api/v1/contacts/{contact} | お問い合わせ詳細（カテゴリ・タグ含む） | 不要 |
+| POST | /api/v1/contacts | お問い合わせ新規作成 | 不要 |
+| PUT | /api/v1/contacts/{contact} | お問い合わせ更新 | 不要 |
+| DELETE | /api/v1/contacts/{contact} | お問い合わせ削除 | 不要 |
+
+## 開発環境URL
+
+- お問い合わせ画面：http://localhost/
+- 管理者登録画面：http://localhost/register
+- ログイン画面：http://localhost/login
+- 管理画面：http://localhost/admin
+- phpMyAdmin：http://localhost:8080
+
+## 作成者
+三浦瑠斗
